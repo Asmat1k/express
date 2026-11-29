@@ -52,3 +52,28 @@ curl --fail --silent --show-error --include http://127.0.0.1:3000/login/
 ```sh
 docker stop "$pg"
 ```
+
+## Проверка волны 2
+
+Волна 2 добавляет API `/api/*` поверх той же схемы `migrations/001_create_tasks.sql`. Проверка использует одноразовую БД `wave2_test` и не читает `.env`.
+
+Выполняйте команды в одной shell-сессии:
+
+```sh
+pg=$(docker run --rm -d -p 127.0.0.1::5432 \
+  -e POSTGRES_PASSWORD=wave2_local \
+  -e POSTGRES_DB=wave2_test \
+  postgres:17)
+docker exec "$pg" sh -ec 'for i in $(seq 1 30); do pg_isready -q -h 127.0.0.1 -U postgres -d wave2_test && exit 0; sleep 1; done; exit 1'
+docker exec -i "$pg" psql -U postgres -d wave2_test -v ON_ERROR_STOP=1 < migrations/001_create_tasks.sql
+port=$(docker port "$pg" 5432/tcp)
+TEST_DATABASE_URL="postgresql://postgres:wave2_local@$port/wave2_test" npm test
+```
+
+Ожидаемый результат: `npm test` завершается без пропусков, все сценарии проходят. Публичный `GET /login/` остаётся доступен без токена и возвращает `text/plain`. Все маршруты `/api/*` требуют заголовок `Authorization: Bearer <token>`. CRUD, фильтрация по `runId`, изоляция по владельцу и ошибки `400/401/404/503` покрыты тестами.
+
+После проверки остановите контейнер в той же сессии:
+
+```sh
+docker stop "$pg"
+```

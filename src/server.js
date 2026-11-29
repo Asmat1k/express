@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const { Pool } = require('pg');
 const { createApiRouter } = require('./api');
@@ -32,6 +33,8 @@ pool.on('error', () => {
 app.get('/login/', (req, res) => {
   res.type('text/plain').send(process.env.MOODLE_LOGIN);
 });
+
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.use(
   '/api',

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Список дел</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Список дел</h1>
+
+    <div id="error" class="error hidden" role="alert" aria-live="assertive"></div>
+
+    <section id="login-section" aria-labelledby="login-heading">
+      <h2 id="login-heading">Вход по токену</h2>
+      <form id="token-form" class="token-form" aria-label="Форма ввода токена">
+        <div class="field">
+          <label for="token-input">API-токен</label>
+          <input
+            id="token-input"
+            type="password"
+            name="token"
+            autocomplete="off"
+            placeholder="Введите токен"
+            required
+          >
+        </div>
+        <button type="submit">Войти</button>
+      </form>
+    </section>
+
+    <section id="app-section" class="hidden" aria-labelledby="app-heading">
+      <h2 id="app-heading">Мои дела</h2>
+
+      <div id="author-info" class="author-info" aria-live="polite"></div>
+
+      <form id="task-form" class="task-form" aria-label="Добавить дело">
+        <div class="field">
+          <label for="task-input">Новое дело</label>
+          <input
+            id="task-input"
+            type="text"
+            name="title"
+            placeholder="Что нужно сделать?"
+            maxlength="200"
+            required
+          >
+        </div>
+        <button type="submit">Добавить</button>
+      </form>
+
+      <div id="empty-state" class="empty-state hidden">
+        <p>Пока нет дел. Добавьте первое дело выше.</p>
+      </div>
+
+      <ul id="task-list" class="task-list" role="list" aria-label="Список дел"></ul>
+
+      <button id="logout-button" type="button" class="logout">Сменить токен</button>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
